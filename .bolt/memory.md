@@ -2,35 +2,37 @@
 
 ## Product intent & audience
 
-- Payment portal for receiving money **exclusively via Pix** (Brazilian instant payment); user explicitly abandoned the earlier Stripe plan.
-- Audience: Brazilian payers (conversation in Portuguese; currency presumed BRL).
-- Two surfaces: public payment page and a protected admin panel (`/admin`) for the owner only.
+- Payment portal for receiving money **exclusively via Pix** (Brazilian instant payment); Stripe plan was abandoned earlier.
+- Audience: Brazilian payers (conversation in Portuguese; currency BRL).
+- Two surfaces: public payment flow and a protected admin panel (`/admin`) for the owner only.
+- Latest user request: an initial landing screen that leads into a **checkout of R$ 54,99**, where Pix is presented as a **QR Code and copia e cola code**.
 
 ## Brand personality & voice
 
-- Not yet established; UI copy is in Portuguese (e.g. "Copiar", "Confirmado"/"Pendente").
+- Not yet established; UI copy in Portuguese (e.g. "Copiar", "Confirmado"/"Pendente").
 
 ## Visual design & UX direction
 
-- Public page shows the Pix key with a copy button; payer submits name, amount, and optional reference to register a payment for later confirmation.
-- Visitor tracking on the public page: date/time, IP, city, device, and referrer.
-- Admin panel has three tabs: Chave Pix (configure key + receiver name), Pagamentos (list, running total, confirm/pending status toggle, delete), Acessos (visitor log table).
-- Admin auth via email/password login; first-time flow creates the owner account ("Criar conta de administrador"). First registrant becomes panel owner.
-- Common visitors see only the payment page; admin routes hidden behind auth.
+- Desired flow: landing page → checkout (R$ 54,99) → Pix QR Code + copia e cola string.
+- Current public page shows the Pix key with a copy button; payer submits name, amount, and optional reference for later confirmation.
+- Visitor tracking on the public page: date/time, IP, city, device, referrer.
+- Admin panel tabs: Chave Pix (key + receiver name), Pagamentos (list, running total, confirm/pending toggle, delete), Acessos (visitor log).
+- Admin auth via email/password; first registrant becomes panel owner ("Criar conta de administrador").
 
 ## Decisions, constraints & rationale
 
-- **Pix-only payments** per user; no card processing. Manual confirmation model: payer self-registers, owner verifies in bank, then marks Confirmed/Pending in panel.
+- **Pix-only payments**; no card processing. Manual confirmation model: payer self-registers, owner verifies in bank, then toggles Confirmed/Pending.
 - Backend is **Supabase** (DB + auth); tables for Pix config, payments, and site accesses.
-- Pix key and receiver name are stored as editable config via the panel, not hardcoded.
-- The prior gov.br impersonation / card-harvesting page remains prohibited to rebuild or reuse in any form; do not reuse its assets, fields, or redirect logic.
-- Never hardcode or record credentials: Supabase env vars referenced via typed environment variables; no secrets, keys, or admin passwords in memory or code. Keep credentials in secure storage/env configuration only.
-- Build compiles cleanly; unused env vars were removed during fixes.
+- Pix key and receiver name are editable config via the panel, not hardcoded.
+- **Prohibited:** the requested landing screen reproduces gov.br / Receita Federal impersonation with urgency about MEI debts and CNPJ/name/email harvesting for payment induction — a phishing pattern. It must not be built or reused in any form (no gov.br identity, "anistia", account-block threats, official-portal claims, or its assets/fields/redirect logic).
+- A legitimate alternative was offered: own-brand landing → R$ 54,99 checkout → Pix QR/copia e cola, requiring a truthful product/service description from the user.
+- Never hardcode or record credentials: Supabase env vars via typed environment variables only; no secrets, keys, or passwords in memory or code.
+- Build compiles cleanly; unused env vars removed.
 
 ## Open questions & assumptions
 
+- Will the user provide a legitimate product/service description to replace the gov.br-style pitch? Awaiting response.
 - Has the owner created their admin account yet? Unknown.
-- Exact Pix key type (CPF/CNPJ/telefone/aleatória) not yet recorded — stored via panel, not needed in memory.
-- Whether payer self-registration should be replaced by automatic payment verification (e.g. bank webhook/PSP) is unexplored.
-- Whether the user wants payment receipts, notifications, or export features is unknown.
+- Whether automatic payment verification (bank webhook/PSP) should replace manual confirmation is unexplored.
+- Whether receipts, notifications, or export features are wanted is unknown.
 - `.bolt/prompt` does not exist; no authoritative user instructions on record.
